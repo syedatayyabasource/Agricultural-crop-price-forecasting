@@ -1,182 +1,117 @@
-<<<<<<< HEAD
-# MandiMind (Streamlit)
+# MandiMind
 
-Intelligent Digital Agricultural Marketplace & Market Intelligence System, built on the Talagang Ghalla Mandi dataset. All prices are PKR per 40 kg.
+**Agricultural Crop Price Forecasting Application Using Machine Learning**
 
-## Run locally (Windows PowerShell)
+MandiMind is a Streamlit application for exploring historical crop prices from the Talagang Ghalla Mandi (Talagang, Punjab, Pakistan) and for estimating the next recorded price of wheat, rice and gram with machine-learning models. It also includes a basic marketplace where sellers can post produce and buyers can send purchase requests.
+
+All prices are in PKR per 40 kg.
+
+This project was developed for CS-451 Artificial Intelligence (Track B, Product).
+
+## Overview
+
+Farmers and traders often decide when to sell based on recent market prices. Historical records show how prices have moved, but estimating the next price is harder. This project builds regression models on a project-compiled price series and presents the results, together with the underlying data, in a single web application.
+
+The central feature is one-step-ahead forecasting: given the previous price record for a crop variety and a forecast date, the models estimate the next recorded modal price.
+
+## Features
+
+- **Forecasting:** estimates the next modal price for a selected crop and variety, compares Linear Regression and Random Forest, and marks the better model when evaluation results are available.
+- **Mandi prices:** historical minimum, maximum and modal prices with arrival quantities.
+- **Crop information:** background on each crop and a summary of the records available for each variety.
+- **Market insights:** charts and summaries based on the historical data.
+- **Marketplace:** sellers post listings, buyers send purchase requests, and sellers accept or reject them.
+- **Accounts:** registration and login for farmers, traders and buyers. Passwords are stored as salted PBKDF2 hashes.
+- **Contact form:** stores messages locally and can send email notifications.
+
+## Dataset
+
+The dataset is a project-compiled price series for the Talagang Ghalla Mandi. It is a historical record set prepared for this project and is not a live market feed. Its record basis and limitations are described in `Talagang_Crop_Price_Dataset_Documentation.docx`.
+
+| Property | Value |
+|---|---|
+| Records | 18,000 |
+| Columns | 16 |
+| Period | 2010-06-01 to 2026-11-30 |
+| Crops | Wheat, rice, gram |
+| Price unit | PKR per 40 kg |
+| Format | CSV |
+
+Main fields: `record_date`, `crop_name`, `crop_variety`, `minimum_price_pkr_40kg`, `maximum_price_pkr_40kg`, `modal_price_pkr_40kg`, `arrival_quantity_tons`. The remaining fields describe the market location and how each record was prepared.
+
+## Method
+
+The saved scikit-learn pipelines estimate the next recorded modal price.
+
+Inputs are the crop, the variety, the previous record's modal, minimum and maximum prices and arrival quantity, and the month, year and day of year of the forecast date. One-hot encoding of crop and variety is part of the saved pipeline.
+
+Two models are used, Linear Regression and Random Forest Regression. Both are compared against a naive baseline that uses the most recent price. Performance is measured with MAE, RMSE and MAPE on held-out data. The application shows accuracy figures only when a saved evaluation file is available.
+
+## Project Structure
+
+```text
+streamlit_app.py        Entry point and page registration
+pages/                  Application pages
+components/
+    navbar.py           Navigation, page header and footer
+    data.py             Data loading, validation, model loading and forecasting
+    visuals.py          Images, icons and charts
+    auth.py             Accounts and password hashing
+    store.py            Local JSON storage
+    mailer.py           Email sending for the contact form
+assets/                 Stylesheet and images
+data/                   Dataset and evaluation files
+models/                 Saved model files
+requirements.txt
+```
+
+## Installation
+
 ```powershell
-cd MandiMind
+git clone https://github.com/syedatayyabasource/Agricultural-crop-price-forecasting.git
+cd Agricultural-crop-price-forecasting
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-## Layout
-- `streamlit_app.py` – entry point, registers pages, hides default sidebar nav
-- `pages/` – home, about, crop_information, mandi_prices, forecasting, marketplace, insights, contact, login, register
-- `components/navbar.py` – top navigation, page header, footer (loads `assets/style.css`)
-- `components/data.py` – dataset loading, exact feature schema, model loading, validation, forecasting
-- `components/auth.py`, `components/store.py` – local accounts (salted PBKDF2) and JSON storage
-- `data/Talagang_Ghalla_Mandi_Cleaned.csv` – your dataset (18,000 records, 2010-06-01 to 2026-11-30)
-- `models/` – `linear_regression_model.pkl` (included) and `random_forest_model.pkl` (**not supplied yet**)
+On macOS or Linux, activate the environment with `source .venv/bin/activate`.
 
-## Things you need to know
-1. **Random Forest:** copy your `random_forest_model.pkl` into `models/`. Until then the app shows it as unavailable. Nothing is substituted or trained.
-2. **scikit-learn version:** the pickle was saved with 1.6.1, so `requirements.txt` pins `scikit-learn==1.6.1`. Newer versions fail to load it.
-3. **Metrics:** none are shown unless you add `data/model_evaluation.csv` with columns `model, MAE, RMSE, MAPE` taken from your held-out evaluation (model names `Linear Regression` / `Random Forest`). A "Recommended" model badge appears only when that file covers every loaded model (lowest RMSE).
-4. **Storage:** accounts, listings, purchase requests and contact messages are saved as JSON in `data/`. On hosts with ephemeral disks (Streamlit Community Cloud) they reset on restart. Use a real database for production. No sample listings or users are pre-filled.
-=======
-# Agricultural Crop Price Forecasting Application Using Machine Learning
+The saved models were created with scikit-learn 1.6.1, which is pinned in `requirements.txt`. Other versions may fail to load them.
 
-## Project Overview
+## Configuration
 
-The Agricultural Crop Price Forecasting Application is a machine learning-based project focused on analysing historical crop prices associated with Talagang Ghalla Mandi, Talagang, Punjab, Pakistan.
+**Models.** Place `linear_regression_model.pkl` and `random_forest_model.pkl` in the `models/` folder. If a file is missing, the application reports that model as unavailable and does not substitute another one.
 
-The project aims to help farmers and agricultural market participants understand historical price trends and obtain estimated future prices for selected crops through an interactive web application.
+**Evaluation results.** The evaluation table and the recommended-model indicator are read from a CSV in `data/` with the columns `Model`, `MAE`, `RMSE` and `MAPE`. The file `data/week14_model_evaluation.csv` is used as a fallback.
 
-## Problem Statement
+**Email.** Contact messages are always saved locally. To also send email notifications, create `.streamlit/secrets.toml`:
 
-Farmers and agricultural market participants often make selling decisions based on changing crop prices. Historical market information can help users understand price movements, but estimating upcoming prices can be challenging.
+```toml
+[mail]
+api_key = "your-api-key"
+from_email = "verified-sender@example.com"
+from_name = "MandiMind"
+team_email = "notifications@example.com"
+send_confirmation = true
+show_errors = false
+```
 
-This project aims to develop a forecasting application using machine learning techniques to analyse available crop-price records and generate estimated future prices.
+The sender address must be verified with the email provider. This file contains credentials and must not be committed. On Streamlit Community Cloud, enter the same content under App settings, Secrets.
 
-## Project Objectives
+## Limitations
 
-- Collect and organize crop-price data for the Talagang Ghalla Mandi study area.
-- Clean and preprocess the dataset.
-- Perform exploratory data analysis.
-- Develop Linear Regression and Random Forest Regression models.
-- Compare model performance against a Naive forecasting baseline.
-- Evaluate forecasting results using MAE, RMSE and MAPE where applicable.
-- Develop an interactive application using Streamlit.
+- Forecasts are one step ahead. They are not multi-day predictions.
+- Estimates depend on the previous record and do not account for unusual market events.
+- Only crops and varieties present in the dataset can be forecast.
+- Accounts, listings, requests and messages are stored in local JSON files. On hosts with temporary storage, such as Streamlit Community Cloud, this data is lost when the application restarts. A database is needed for production use.
+- Outputs are model estimates intended for educational use and are not financial advice.
 
-## Dataset Information
+## Team
 
-**Dataset Name:** Talagang Ghalla Mandi Crop Price Dataset
+Tayyaba Zahra: client data coordination, data preprocessing, exploratory data analysis, baseline development, data preparation and evaluation.
 
-**Study Area:** Talagang Ghalla Mandi, Talagang, Punjab, Pakistan.
-
-**File Format:** CSV
-
-**Dataset Size:** 18,000 records and 16 columns.
-
-**Crop Categories:**
-- Wheat
-- Rice
-- Gram
-
-**Price Unit:** PKR per 40 kg.
-
-### Dataset Features
-
-The dataset contains the following fields:
-
-| Column | Description |
-|---|---|
-| record_id | Unique record identifier |
-| record_date | Date of price record |
-| market_name | Market name |
-| tehsil | Tehsil |
-| district | District |
-| province | Province |
-| country | Country |
-| crop_name | Crop category |
-| crop_variety | Crop variety |
-| minimum_price_pkr_40kg | Minimum crop price |
-| maximum_price_pkr_40kg | Maximum crop price |
-| modal_price_pkr_40kg | Modal crop price |
-| price_unit | Price measurement unit |
-| arrival_quantity_tons | Arrival quantity |
-| record_basis | Record preparation basis |
-| source_scope | Geographical scope |
-
-### Data Source
-
-The dataset is identified as a project-compiled crop-price series for the Talagang Ghalla Mandi study area. Its underlying record basis and limitations are described in the dataset documentation.
-
-## Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Streamlit
-- Google Colab
-- GitHub
-
-## Machine Learning Techniques
-
-The project plans to implement:
-
-1. **Linear Regression:** A regression technique for estimating crop prices.
-2. **Random Forest Regression:** An ensemble learning technique for forecasting crop prices.
-3. **Naive Baseline:** A simple forecasting approach using the most recent available price.
-
-## Evaluation Metrics
-
-Model performance will be assessed using:
-
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-- Mean Absolute Percentage Error (MAPE), where applicable.
-
-## Repository Structure
-
-Agricultural-crop-price-forecasting/
-│
-├── README.md
-│
-├── Talagang_Crop_Price_Dataset_Documentation.docx
-│
-└── semesterprojectTayyaba.ipynb
-
-## Project Development Plan
-
-| Week | Activities |
-|---|---|
-| Week 11 | Data collection, permission, documentation and repository setup |
-| Week 12 | Data preprocessing, EDA and baseline development |
-| Week 13 | Linear Regression and Random Forest Regression |
-| Week 14 | Model evaluation and application integration |
-| Week 15 | Application completion, testing and deployment |
-
-## Expected Application Features
-
-- Crop selection.
-- Historical crop-price visualization.
-- Future price estimates.
-- Model performance comparison.
-- Interactive user interface.
-
-## Project Team
-
-**Tayyaba Zahra**
-- Client data coordination
-- Data preprocessing
-- Exploratory data analysis
-- Baseline development
-- Data preparation and evaluation
-
-**Hadeeqa Rumman**
-- Machine learning implementation
-- Model comparison
-- Application development
-- Interface design and deployment
-
-Both members will contribute to testing, documentation and final presentation.
-
-## Project Status
-
-Currently, the project is in its initial development phase. Dataset preparation, documentation and repository setup are being completed. Model development and application implementation are planned for the upcoming milestones.
-
----
-
-**Course:** CS-451 Artificial Intelligence
-
-**Project Track:** Track B – Product
-
-**Study Area:** Talagang Ghalla Mandi, Punjab, Pakistan.
->>>>>>> d3ad23c954f59b86c081dfc59bf9de89961a2024
+Hadeeqa Rumman: machine learning implementation, model comparison, application development, interface design and deployment.
