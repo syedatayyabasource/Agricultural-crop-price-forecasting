@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+data/users.json
+data/requests.json
+data/listings.json
+data/messages.json
