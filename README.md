@@ -102,6 +102,17 @@ show_errors = false
 
 The sender address must be verified with the email provider. This file contains credentials and must not be committed. On Streamlit Community Cloud, enter the same content under App settings, Secrets.
 
+## Deployment
+
+MandiMind is a Streamlit (Python) application, so it needs a host that runs a Python server. Netlify serves static sites and JavaScript functions and cannot run Streamlit. The simplest free option is Streamlit Community Cloud:
+
+1. Sign in at https://share.streamlit.io with the GitHub account that owns this repository.
+2. Choose **Create app**, select this repository and the `main` branch, and set the main file path to `streamlit_app.py`.
+3. Under **Advanced settings**, choose Python 3.12 (scikit-learn 1.6.1 is required to load the saved models) and paste the `[mail]` section from the Configuration section below into **Secrets** if email notifications are needed.
+4. Deploy. The app installs the packages in `requirements.txt` and starts automatically.
+
+Do not commit `.streamlit/secrets.toml`; it is listed in `.gitignore`. Note that marketplace listings, accounts and messages are stored in local JSON files, which are reset whenever the hosted app restarts.
+
 ## Limitations
 
 - Forecasts are one step ahead. They are not multi-day predictions.

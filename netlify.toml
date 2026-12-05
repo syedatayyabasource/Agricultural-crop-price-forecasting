@@ -1,0 +1,5 @@
+# MandiMind is a Streamlit (Python) app and is hosted on Streamlit Community Cloud.
+# Netlify only publishes a small static notice page from public/.
+[build]
+  command = "echo 'Static notice page only; the Streamlit app is hosted elsewhere.'"
+  publish = "public"
