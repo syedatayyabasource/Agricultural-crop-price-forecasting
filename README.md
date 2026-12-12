@@ -10,7 +10,7 @@ This project was developed for CS-451 Artificial Intelligence (Track B, Product)
 
 ## Overview
 
-Farmers and traders often decide when to sell based on recent market prices. Historical records show how prices have moved, but estimating the next price is harder. This project builds regression models on a project-compiled price series and presents the results, together with the underlying data, in a single web application.
+Farmers and traders often decide when to sell based on recent market prices. Historical records show how prices have moved, but estimating the next price is harder. This project builds regression models on a project-compiled price series and presents the results, together with the underlying data, in a single web application. 
 
 The central feature is one-step-ahead forecasting: given the previous price record for a crop variety and a forecast date, the models estimate the next recorded modal price.
 
